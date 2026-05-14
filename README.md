@@ -6,7 +6,9 @@ The result will appear below.
 
 ## Running the app locally
 
-- `npm install`
+Use Node v24 or later.
+
+- `npm install --legacy-peer-deps`
 - `npm start`
 
 The app is also available at [try.jsonata.org](http://try.jsonata.org/)

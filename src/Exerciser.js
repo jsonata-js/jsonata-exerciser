@@ -12,7 +12,6 @@ import sample from './sample';
 import logo from './images/JSONata-white-38.png';
 import share from './images/share.svg';
 import docs from './images/docs-white-32.png';
-import twitter from './images/twitter-white.png';
 import slack from './images/Slack_Mark_Monochrome_White.svg';
 import stackoverflow from './images/so-white-32.png';
 import github from './images/GitHub-Mark-Light-32px.png';
@@ -137,8 +136,7 @@ class Exerciser extends React.Component {
                             bindings: result.bindings !== undefined ? result.bindings : '{\n  // name: value\n}',
                             externalLibs: externalLibs,
                             result: ''
-                        });
-                        await self.eval();
+                        }, async () => {await self.eval()});
                     },
                     error => {
                         console.log(error);
@@ -379,7 +377,7 @@ class Exerciser extends React.Component {
     }
 
     async evalJsonata(input, bindings) {
-        const expr = window.jsonata(this.state.jsonata);
+        const expr = window.jsonata(this.state.jsonata, {sequence: 1e7, stack: 100000});
 
         expr.assign('trace', function (arg) {
             console.log(arg);
@@ -545,9 +543,6 @@ class Exerciser extends React.Component {
                         <div id="banner4">
                             <a href="#share" onClick={this.handleOpenSaveModal.bind(this)}><img src={share} alt="Save and Share" /></a>
                             <a href="http://docs.jsonata.org"><img src={docs} alt="Documentation" /></a>
-                            <a
-                                href="http://twitter.com/intent/tweet?status=JSONata:  The JSON query and transformation language.+http://jsonata.org"><img
-                                    id="t-icon" src={twitter} alt={"Twitter"} /></a>
                             <a href="#slack" onClick={this.handleOpenSlackModal.bind(this)}><img src={slack} alt={"Join us on Slack"} /></a>
                             <a href="http://stackoverflow.com/search?q=JSONata"><img src={stackoverflow} alt={"StackOverflow"} /></a>
                             <a href="https://github.com/jsonata-js/jsonata"><img src={github} alt={"GitHub"} /></a>
