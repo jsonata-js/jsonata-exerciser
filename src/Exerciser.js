@@ -441,6 +441,8 @@ class Exerciser extends React.Component {
     }
 
     async save(resp) {
+        // reCAPTCHA calls onChange with null when the token expires; ignore it
+        if (!resp) return;
         // post the input data and jsonata
         let input;
         try {
@@ -493,6 +495,8 @@ class Exerciser extends React.Component {
     }
 
     slack(resp) {
+        // reCAPTCHA calls onChange with null when the token expires; ignore it
+        if (!resp) return;
         let email;
         try {
             email = document.getElementById("slack-email").value;
