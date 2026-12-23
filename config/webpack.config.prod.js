@@ -127,8 +127,9 @@ module.exports = {
       path
         .relative(paths.appSrc, info.absoluteResourcePath)
         .replace(/\\/g, '/'),
-    // Webpack 5 clean option (replaces CleanWebpackPlugin)
-    clean: true,
+    // No `clean: true` here: scripts/build.js empties the build folder and copies
+    // public/ (CNAME, 404.html, favicons) into it before webpack runs, and
+    // webpack's clean would delete those files.
   },
   optimization: {
     minimize: true,
