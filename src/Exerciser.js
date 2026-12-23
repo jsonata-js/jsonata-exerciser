@@ -241,7 +241,12 @@ class Exerciser extends React.Component {
 
     format() {
         const formatted = JSON.stringify(JSON.parse(this.state.json), null, 2);
-        this.setState({ json: formatted });
+        this.setState({ json: formatted }, () => {
+            // A long single-line document leaves the editor scrolled far to the right,
+            // and Monaco keeps that offset after the edit, hiding the formatted text
+            this.jsonEditor.setPosition({ lineNumber: 1, column: 1 });
+            this.jsonEditor.setScrollPosition({ scrollLeft: 0, scrollTop: 0 });
+        });
     }
 
     changeVersion(event) {
