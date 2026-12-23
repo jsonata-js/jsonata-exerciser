@@ -21,9 +21,9 @@ const webpack = require('webpack');
 const WebpackDevServer = require('webpack-dev-server');
 const clearConsole = require('react-dev-utils/clearConsole');
 const checkRequiredFiles = require('react-dev-utils/checkRequiredFiles');
+const formatWebpackMessages = require('react-dev-utils/formatWebpackMessages');
 const {
   choosePort,
-  createCompiler,
   prepareProxy,
   prepareUrls,
 } = require('react-dev-utils/WebpackDevServerUtils');
@@ -78,8 +78,48 @@ checkBrowsers(paths.appPath, isInteractive)
     const protocol = process.env.HTTPS === 'true' ? 'https' : 'http';
     const appName = require(paths.appPackageJson).name;
     const urls = prepareUrls(protocol, HOST, port);
-    // Create a webpack compiler that is configured with custom messages.
-    const compiler = createCompiler(webpack, config, appName, urls, useYarn);
+    // Create a webpack compiler directly (bypassing createCompiler to avoid config issues)
+    const compiler = webpack(config);
+    
+    // Add custom formatting for webpack messages
+    compiler.hooks.invalid.tap('invalid', () => {
+      if (isInteractive) {
+        clearConsole();
+      }
+      console.log('Compiling...');
+    });
+
+    compiler.hooks.done.tap('done', async stats => {
+      if (isInteractive) {
+        clearConsole();
+      }
+
+      const statsData = stats.toJson({
+        all: false,
+        warnings: true,
+        errors: true,
+      });
+
+      const messages = formatWebpackMessages(statsData);
+      const isSuccessful = !messages.errors.length && !messages.warnings.length;
+      if (isSuccessful) {
+        console.log(chalk.green('Compiled successfully!'));
+      }
+
+      if (messages.errors.length) {
+        if (messages.errors.length > 1) {
+          messages.errors.length = 1;
+        }
+        console.log(chalk.red('Failed to compile.\n'));
+        console.log(messages.errors.join('\n\n'));
+        return;
+      }
+
+      if (messages.warnings.length) {
+        console.log(chalk.yellow('Compiled with warnings.\n'));
+        console.log(messages.warnings.join('\n\n'));
+      }
+    });
     // Load proxy config
     const proxySetting = require(paths.appPackageJson).proxy;
     const proxyConfig = prepareProxy(proxySetting, paths.appPublic);
@@ -88,23 +128,36 @@ checkBrowsers(paths.appPath, isInteractive)
       proxyConfig,
       urls.lanUrlForConfig
     );
-    const devServer = new WebpackDevServer(compiler, serverConfig);
+    // Add port to server config
+    serverConfig.port = port;
+    serverConfig.host = HOST;
+    // Webpack-dev-server v5 uses async start/stop methods
+    const devServer = new WebpackDevServer(serverConfig, compiler);
+    
     // Launch WebpackDevServer.
-    devServer.listen(port, HOST, err => {
-      if (err) {
-        return console.log(err);
-      }
+    devServer.start().then(() => {
       if (isInteractive) {
         clearConsole();
       }
       console.log(chalk.cyan('Starting the development server...\n'));
+      console.log();
+      console.log(`  ${chalk.bold('Local:')}            ${urls.localUrlForBrowser}`);
+      console.log(`  ${chalk.bold('On Your Network:')}  ${urls.lanUrlForBrowser}`);
+      console.log();
+      console.log('Note that the development build is not optimized.');
+      console.log(`To create a production build, use ${chalk.cyan('npm run build')}.`);
+      console.log();
       openBrowser(urls.localUrlForBrowser);
+    }).catch(err => {
+      console.log(err);
+      process.exit(1);
     });
 
     ['SIGINT', 'SIGTERM'].forEach(function(sig) {
       process.on(sig, function() {
-        devServer.close();
-        process.exit();
+        devServer.stop().then(() => {
+          process.exit();
+        });
       });
     });
   })

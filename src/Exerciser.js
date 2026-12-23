@@ -12,7 +12,6 @@ import sample from './sample';
 import logo from './images/JSONata-white-38.png';
 import share from './images/share.svg';
 import docs from './images/docs-white-32.png';
-import twitter from './images/twitter-white.png';
 import slack from './images/Slack_Mark_Monochrome_White.svg';
 import stackoverflow from './images/so-white-32.png';
 import github from './images/GitHub-Mark-Light-32px.png';
@@ -96,7 +95,7 @@ class Exerciser extends React.Component {
 
     componentDidMount() {
         this.loadJSONata();
-        fetch('https://jsonata-versions.1g5lolddjght.us-east.codeengine.appdomain.cloud')
+        fetch('https://jsonata-versions.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud')
             .then(res => res.json())
             .then(
                 result => {
@@ -123,7 +122,7 @@ class Exerciser extends React.Component {
             this.setState({ json: 'Loading...', jsonata: 'Loading...' });
             const self = this;
             // load the data
-            fetch('https://get-shared.1g5lolddjght.us-east.codeengine.appdomain.cloud?id=' + this.props.data)
+            fetch('https://get-shared.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud?id=' + this.props.data)
                 .then(res => res.json())
                 .then(result =>{
                     return Promise.all([Promise.resolve(result), this.getExternalLibsInitialized(result.externalLibs)])
@@ -137,8 +136,7 @@ class Exerciser extends React.Component {
                             bindings: result.bindings !== undefined ? result.bindings : '{\n  // name: value\n}',
                             externalLibs: externalLibs,
                             result: ''
-                        });
-                        await self.eval();
+                        }, async () => {await self.eval()});
                     },
                     error => {
                         console.log(error);
@@ -243,7 +241,12 @@ class Exerciser extends React.Component {
 
     format() {
         const formatted = JSON.stringify(JSON.parse(this.state.json), null, 2);
-        this.setState({ json: formatted });
+        this.setState({ json: formatted }, () => {
+            // A long single-line document leaves the editor scrolled far to the right,
+            // and Monaco keeps that offset after the edit, hiding the formatted text
+            this.jsonEditor.setPosition({ lineNumber: 1, column: 1 });
+            this.jsonEditor.setScrollPosition({ scrollLeft: 0, scrollTop: 0 });
+        });
     }
 
     changeVersion(event) {
@@ -379,7 +382,7 @@ class Exerciser extends React.Component {
     }
 
     async evalJsonata(input, bindings) {
-        const expr = window.jsonata(this.state.jsonata);
+        const expr = window.jsonata(this.state.jsonata, {sequence: 1e7, stack: 100000});
 
         expr.assign('trace', function (arg) {
             console.log(arg);
@@ -443,6 +446,8 @@ class Exerciser extends React.Component {
     }
 
     async save(resp) {
+        // reCAPTCHA calls onChange with null when the token expires; ignore it
+        if (!resp) return;
         // post the input data and jsonata
         let input;
         try {
@@ -463,7 +468,7 @@ class Exerciser extends React.Component {
         // }
 
         console.log("save:", body);
-        const url = 'https://save.1g5lolddjght.us-east.codeengine.appdomain.cloud';
+        const url = 'https://save.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud';
 
         try {
             const resp = await fetch(url, {
@@ -495,6 +500,8 @@ class Exerciser extends React.Component {
     }
 
     slack(resp) {
+        // reCAPTCHA calls onChange with null when the token expires; ignore it
+        if (!resp) return;
         let email;
         try {
             email = document.getElementById("slack-email").value;
@@ -505,7 +512,7 @@ class Exerciser extends React.Component {
             recaptcha: resp
         };
 
-        const url = 'https://slack-invite.1g5lolddjght.us-east.codeengine.appdomain.cloud';
+        const url = 'https://slack-invite.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud';
         fetch(url, {
             method: 'POST',
             headers: {
@@ -545,9 +552,6 @@ class Exerciser extends React.Component {
                         <div id="banner4">
                             <a href="#share" onClick={this.handleOpenSaveModal.bind(this)}><img src={share} alt="Save and Share" /></a>
                             <a href="http://docs.jsonata.org"><img src={docs} alt="Documentation" /></a>
-                            <a
-                                href="http://twitter.com/intent/tweet?status=JSONata:  The JSON query and transformation language.+http://jsonata.org"><img
-                                    id="t-icon" src={twitter} alt={"Twitter"} /></a>
                             <a href="#slack" onClick={this.handleOpenSlackModal.bind(this)}><img src={slack} alt={"Join us on Slack"} /></a>
                             <a href="http://stackoverflow.com/search?q=JSONata"><img src={stackoverflow} alt={"StackOverflow"} /></a>
                             <a href="https://github.com/jsonata-js/jsonata"><img src={github} alt={"GitHub"} /></a>
