@@ -95,7 +95,7 @@ class Exerciser extends React.Component {
 
     componentDidMount() {
         this.loadJSONata();
-        fetch('https://jsonata-versions.1g5lolddjght.us-east.codeengine.appdomain.cloud')
+        fetch('https://jsonata-versions.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud')
             .then(res => res.json())
             .then(
                 result => {
@@ -122,7 +122,7 @@ class Exerciser extends React.Component {
             this.setState({ json: 'Loading...', jsonata: 'Loading...' });
             const self = this;
             // load the data
-            fetch('https://get-shared.1g5lolddjght.us-east.codeengine.appdomain.cloud?id=' + this.props.data)
+            fetch('https://get-shared.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud?id=' + this.props.data)
                 .then(res => res.json())
                 .then(result =>{
                     return Promise.all([Promise.resolve(result), this.getExternalLibsInitialized(result.externalLibs)])
@@ -463,7 +463,7 @@ class Exerciser extends React.Component {
         // }
 
         console.log("save:", body);
-        const url = 'https://save.1g5lolddjght.us-east.codeengine.appdomain.cloud';
+        const url = 'https://save.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud';
 
         try {
             const resp = await fetch(url, {
@@ -507,7 +507,7 @@ class Exerciser extends React.Component {
             recaptcha: resp
         };
 
-        const url = 'https://slack-invite.1g5lolddjght.us-east.codeengine.appdomain.cloud';
+        const url = 'https://slack-invite.2ioezovy6yr1.eu-gb.codeengine.appdomain.cloud';
         fetch(url, {
             method: 'POST',
             headers: {
